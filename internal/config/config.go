@@ -8,8 +8,10 @@ import (
 )
 
 type Config struct {
-	IssuerURL string
-	ClientID  string
+	IssuerURL   string
+	ClientID    string
+	Port        string
+	RedirectURL string
 }
 
 func LoadConfig(env string) *Config {
@@ -23,7 +25,9 @@ func LoadConfig(env string) *Config {
 	}
 
 	return &Config{
-		IssuerURL: os.Getenv("ISSUER_URL"),
-		ClientID:  os.Getenv("CLIENT_ID"),
+		IssuerURL:   os.Getenv("ISSUER_URL"),
+		ClientID:    os.Getenv("CLIENT_ID"),
+		Port:        os.Getenv("PORT"),
+		RedirectURL: os.Getenv("REDIRECT_URL"),
 	}
 }

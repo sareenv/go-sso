@@ -1,6 +1,6 @@
 # SSO with OIDC
 
-![Project Poster](poster.jpeg)
+<img src="assets/poster.jpeg" alt="Project Poster" width="300">
 
 A Go implementation of Single Sign-On (SSO) using OpenID Connect (OIDC) protocol. This project demonstrates how to build SSO authentication from scratch in Go.
 
