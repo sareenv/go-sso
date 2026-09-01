@@ -1,5 +1,4 @@
 package handlers
-package handlers
 
 import (
 	"net/http"
@@ -31,6 +30,9 @@ func NewAuthHandler(provider *oidc.Provider, verifier *oidc.IDTokenVerifier, cfg
 // Login initiates the OIDC login flow
 func (h *AuthHandler) Login(c *gin.Context) {
 	// TODO: Implement OAuth2 flow with state parameter
+	// 1. generate the state parameter for protection against CSRF attacks
+	// 2. save the state in the cookie or session.
+	// 3
 	c.JSON(http.StatusOK, gin.H{
 		"message": "Login endpoint",
 		"issuer":  h.provider.Endpoint().AuthURL,
@@ -39,7 +41,19 @@ func (h *AuthHandler) Login(c *gin.Context) {
 
 // Callback handles the OIDC callback
 func (h *AuthHandler) Callback(c *gin.Context) {
-	// TODO: Implement token exchange and verification
+	// 1. stored state parameter
+	storedState, err := c.Cookie("oauth_state")
+	if err != nil {
+		c.AbortWithError(http.StatusBadRequest, err)
+		return
+	}
+
+	queryState := c.Query("state")
+	if queryState != storedState {
+		c.AbortWithError(http.StatusBadRequest, err)
+		return
+	}
+	// todo: exchange code for tokens.
 	c.JSON(http.StatusOK, gin.H{
 		"message": "Callback endpoint",
 	})

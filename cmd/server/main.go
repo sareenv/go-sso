@@ -8,6 +8,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/sareenv/sso/internal/config"
 	"github.com/sareenv/sso/internal/handlers"
+	"golang.org/x/oauth2"
 )
 
 type OIDCClient struct {
@@ -15,17 +16,27 @@ type OIDCClient struct {
 	Verifier *oidc.IDTokenVerifier
 }
 
-func NewOIDCClient(config *config.Config) (*OIDCClient, error) {
-	provider, err := oidc.NewProvider(context.Background(), config.IssuerURL)
+func NewOIDCClient(config *config.Config) (*OIDCClient, *oauth2.Config, error) {
+	provider, err := oidc.NewProvider(
+		context.Background(),
+		config.IssuerURL,
+	)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
+	}
+
+	oauthConfig := &oauth2.Config{
+		ClientID:    config.ClientID,
+		RedirectURL: config.RedirectURL,
+		Scopes:      []string{oidc.ScopeOpenID, "profile", "email"},
+		Endpoint:    provider.Endpoint(),
 	}
 
 	verifier := provider.Verifier(&oidc.Config{ClientID: config.ClientID})
 	return &OIDCClient{
 		Provider: provider,
 		Verifier: verifier,
-	}, nil
+	}, oauthConfig, nil
 }
 
 func setupRouter(client *OIDCClient, cfg *config.Config) *gin.Engine {
@@ -58,15 +69,12 @@ func main() {
 	cfg := config.LoadConfig(".env")
 
 	// Create OIDC client once at startup
-	client, err := NewOIDCClient(cfg)
+	client, _, err := NewOIDCClient(cfg)
 	if err != nil {
 		logger.Fatalf("Failed to create OIDC client: %v", err)
 	}
 	logger.Println("OIDC client initialized successfully")
 
-	// Setup router with injected dependencies
-	// we need to pass these dep because of oidc client and loading the
-	// other information like port from the cfg
 	router := setupRouter(client, cfg)
 
 	// Determine port
