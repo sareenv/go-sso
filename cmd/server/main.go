@@ -39,7 +39,7 @@ func NewOIDCClient(config *config.Config) (*OIDCClient, *oauth2.Config, error) {
 	}, oauthConfig, nil
 }
 
-func setupRouter(client *OIDCClient, cfg *config.Config) *gin.Engine {
+func setupRouter(client *OIDCClient, oauthConfig *oauth2.Config, cfg *config.Config) *gin.Engine {
 	router := gin.Default()
 
 	// Create handler config
@@ -49,7 +49,7 @@ func setupRouter(client *OIDCClient, cfg *config.Config) *gin.Engine {
 	}
 
 	// Initialize auth handler with OIDC client (created once)
-	authHandler := handlers.NewAuthHandler(client.Provider, client.Verifier, handlerCfg)
+	authHandler := handlers.NewAuthHandler(client.Provider, client.Verifier, handlerCfg, oauthConfig)
 
 	// A group for auth-related routes
 	authGroup := router.Group("/auth")
@@ -69,13 +69,13 @@ func main() {
 	cfg := config.LoadConfig(".env")
 
 	// Create OIDC client once at startup
-	client, _, err := NewOIDCClient(cfg)
+	client, oauthConfig, err := NewOIDCClient(cfg)
 	if err != nil {
 		logger.Fatalf("Failed to create OIDC client: %v", err)
 	}
 	logger.Println("OIDC client initialized successfully")
 
-	router := setupRouter(client, cfg)
+	router := setupRouter(client, oauthConfig, cfg)
 
 	// Determine port
 	port := cfg.Port
